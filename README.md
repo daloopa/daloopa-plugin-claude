@@ -9,6 +9,14 @@ A plugin for Claude Code and Claude Cowork that adds 40 financial analysis skill
 
 ## Installation
 
+In Claude Code 2.1.275 or later, one step:
+
+```
+/plugin install daloopa --marketplace daloopa/daloopa-plugin-claude
+```
+
+On older versions:
+
 ```bash
 # 1. Add the marketplace
 claude plugin marketplace add daloopa/daloopa-plugin-claude
@@ -109,6 +117,10 @@ HTML reports, Excel models and decks are saved to `reports/` when file access is
 - **Consensus estimates** - Included when available; skipped or clearly labeled when unavailable.
 
 Every Daloopa-sourced financial figure should include a citation link back to the original source.
+
+## Privacy
+
+The plugin sends requests to Daloopa's MCP servers under your Daloopa account. See the [Daloopa Privacy Policy](https://daloopa.com/privacy-policy) and the [privacy and data collection disclosure for MCP access](https://docs.daloopa.com/docs/daloopa-privacy-and-data-collection-disclosure-for-mcp-access).
 
 ## Related Repos
 

@@ -8,18 +8,16 @@ Build a multi-company industry comp sheet Excel model for the company specified 
 
 **Before starting, read `../data-access.md` (tools, citations, peers, reuse), `../design-system.md` (number formats, final checks), `../metrics-definitions.md` (metric definitions, pull windows, sector applicability, currency), `../valuation-conventions.md` (share count, enterprise value, multiples, peer set) and `../kpi-taxonomy.md` (operating KPIs).** This skill cites them and does not restate them.
 
-If the Daloopa MCP tools are unavailable, tell the user to run the setup skill and stop.
+The output is an `.xlsx` workbook comparing the target with 6-10 peers across eight tabs: standard financials, margins and growth, trading multiples and operating KPIs. It is built by a React artifact that embeds a data object and uses SheetJS (the xlsx library) to build and download the workbook in the user's browser, so this skill has two jobs: compute the numbers correctly, and write them under the exact keys and labels below.
 
-The output is an `.xlsx` workbook comparing the target with 6-10 peers across eight tabs: standard financials, margins and growth, trading multiples and operating KPIs. It is built and downloaded in the user's browser by a React artifact that uses SheetJS (the `xlsx` library). This skill has two jobs: compute the numbers correctly, and place them in the artifact's data object under the exact keys and labels below.
-
-**What the workbook is and is not.** The artifact writes values. The only formulas are the peer median and mean on the first tab, and no cell carries a citation link. The workbook is therefore a working comparison table, not an auditable model. The citations live in the `sources` object inside the artifact's data and in the summary you give the user.
+**What the workbook is and is not.** The workbook is a working comparison table, not an auditable model. The citations live in the data object's `sources`, saved to `reports/.tmp/{TICKERS}_comp_context.json`, and in the summary you give the user.
 
 ## 1. Company and Peer Setup
 
 Run the standard company setup for the target (`../data-access.md` Section 1.2). Apply the sector gate (`../valuation-conventions.md` Section 1): for a bank, insurer or REIT the EV-based rows are not meaningful, so leave those keys null and say so.
 
 **Peers.** The peer set is owned by `/comps` (`../valuation-conventions.md` Section 9).
-- If `reports/{TICKER}_comps.json` or `reports/{TICKER}_comps.html` exists and passes the reuse rule (`../data-access.md` Section 7), use its peer set and say so.
+- If `reports/{TICKER}_comps.json` or `reports/{TICKER}_comps.html` passes the reuse rule (`../data-access.md` Section 7), use its peer set and say so.
 - Otherwise build one the way `/comps` does: call `discover_companies(industry_id=...)` with the target's `industry_id`, choose 6-10 from that list by business model, size and growth profile, and label any out-of-industry addition with its reason (`../data-access.md` Section 8.5).
 - A company Daloopa does not cover cannot be included: prices and fundamentals both need a `company_id`. Name it in the summary as a peer left out for lack of coverage.
 
@@ -45,15 +43,15 @@ Every definition comes from the shared references. Apply the same share basis, E
 
 - **Per quarter:** margins (gross, operating, net, FCF), YoY growth (revenue, EPS), EBITDA, levered FCF.
 - **At the latest quarter, on an LTM basis:** market cap, enterprise value, P/E, EV/EBITDA, EV/FCF, FCF yield, dividend yield, net debt, net debt ÷ EBITDA, interest coverage, shareholder yield, buyback yield.
-- **Price to sales.** The workbook has one sales-multiple row, labelled "P/S" (`price_to_sales`). Fill it with market cap ÷ LTM revenue, which is what the label says. `../valuation-conventions.md` prefers EV/Sales: compute that too and give it in your summary.
-- **Not meaningful.** A multiple with a negative or near-zero denominator, or above the caps in `../valuation-conventions.md` Section 4, is set to `null`, never a negative or extreme number, so the median ignores it.
+- **Price to sales.** The data has one sales-multiple row, labelled "P/S" (`price_to_sales`). Fill it with market cap ÷ LTM revenue, which is what the label says. `../valuation-conventions.md` prefers EV/Sales: compute that too and give it in your summary.
+- **Not meaningful.** A multiple with a negative or near-zero denominator, or above the caps in `../valuation-conventions.md` Section 4, is written as `null`, never as a negative or extreme number, so the median ignores it.
 - **Implied value of the target.** For P/E, EV/EBITDA, P/S and EV/FCF: peer median multiple × the target's LTM metric, through the EV bridge for the EV-based ones, ÷ diluted shares. Compute the peer medians yourself from the meaningful values, excluding the target, and use the median of the methods as `median_implied`.
 
-Not rendered in the workbook, so report them in your summary and do not spend effort formatting them for the workbook: multiples at past quarter-ends, the peer median multiple and target metric behind each implied price, beta, and a bottom-line statement.
+Not part of the data object, so report them in your summary and do not spend effort formatting them for the workbook: multiples at past quarter-ends, the peer median multiple and target metric behind each implied price, and a bottom-line statement.
 
 ## 4. Data Object: the Exact Contract
 
-The artifact reads only the keys and labels below. Anything else is ignored, except that every series under `financials`, `margins`, `growth` and `kpis` is dumped into the Raw Data tab. Embed this object as a constant in the artifact.
+The artifact reads only the keys and labels below. Anything else is ignored without warning, except that every series under `financials`, `margins`, `growth` and `kpis` is dumped into the Raw Data tab.
 
 **Top level**
 
@@ -83,11 +81,13 @@ Rules that follow from how the artifact formats cells:
 - **`forward_pe` and `beta` are null** unless a named source provides them (`../data-access.md` Sections 2 and 3).
 - **Use the same KPI name for the same KPI across companies**, or the Operating KPIs tab will show it on separate rows.
 - **One unit for amounts** across all companies ($mm), stated in your summary.
-- Keep each value's citation alongside it in a parallel `sources` object per company (`{label: {period: id}}`). The artifact does not print it; it is what makes the numbers traceable.
+- Keep each value's citation alongside it in a parallel `sources` object per company (`{label: {period: id}}`). The artifact ignores it; it is what makes the numbers traceable.
+
+Save the data object, with each company's `sources`, to `reports/.tmp/{TICKERS}_comp_context.json`.
 
 ## 5. Check the Data
 
-A workbook hides errors a report would expose. Run the Final Checks in `../design-system.md` that apply to a workbook (arithmetic, periods, labelled estimates, no placeholders) by asserting, in the artifact code before any sheet is written:
+A workbook hides errors a report would expose. Run the Final Checks in `../design-system.md` that apply to a workbook (arithmetic, periods, labelled estimates, no placeholders) by asserting, in the script that prepares the data:
 - Each multiple recomputes from its inputs, and market cap and EV follow the shared definitions for every company.
 - LTM figures equal the sum of the four quarters; margins and growth recompute from the series.
 - Segments sum to revenue per company and period, or the difference is carried as "Other / eliminations".
@@ -95,11 +95,11 @@ A workbook hides errors a report would expose. Run the Final Checks in `../desig
 - Each implied price foots: peer median × target metric, through the bridge, ÷ diluted shares.
 - Nulls appear only where the data does not exist or the multiple is not meaningful, and each is explained in the summary.
 
-Fix any failure in the data object. Do not offer a workbook with a known error; the download button stays disabled and the failed assertions are shown on the page.
+Fix any failure and re-run the script. Do not render a workbook with a known error.
 
-## 6. Build and Verify the Workbook
+## 6. Render and Verify
 
-Deliver a single React artifact with a "Download .xlsx" button. It imports SheetJS (`import * as XLSX from "xlsx"`), builds the workbook from the data object with `XLSX.utils.aoa_to_sheet` and `XLSX.utils.book_new`, appends the eight sheets below in this order, and saves it with `XLSX.writeFile(wb, "{TICKERS}_comp_sheet.xlsx")` in the user's browser. Apply number formats through cell `z` codes per `../design-system.md` (percent for fractions, multiples with an "x" suffix, amounts in $mm). The peer median and mean on the Comp Summary tab are the only cells written as formulas (`{f: "MEDIAN(...)"}`, `{f: "AVERAGE(...)"}`) over the peer rows, excluding the target and any blank cell. Everything else is a value. The artifact also shows an on-page preview of the Comp Summary tab.
+Build a React artifact that embeds the data object from Section 4 and uses SheetJS (the xlsx library) to build the workbook and download the `.xlsx` file directly in the user's browser, named `{TICKERS}_comp_sheet.xlsx`.
 
 The workbook has eight tabs:
 
@@ -114,19 +114,15 @@ The workbook has eight tabs:
 | Balance Sheet & Capital | Net debt, leverage, coverage and the yields, companies as columns |
 | Raw Data | Every series in the data object, per company |
 
-**Compare the workbook with the data object in the artifact code:** every company and every expected row is present on each tab, and no row came out blank. A blank or absent row means a label is misspelled or a key is missing, so fix the data object and rebuild. Show the row counts per tab on the page.
-
-State in your summary what the workbook does not carry:
-- No citations and no formulas beyond the Comp Summary median and mean.
-- The firm name and a bottom-line statement are not in the workbook.
+**Compare the data object with the tab table, in the script, before the artifact is delivered:** every company and every expected row is present for each tab, and no row would come out blank. A blank or absent row means the data is wrong. Fix it and render again.
 
 ## 7. Output
 
-Give the user the artifact, which downloads the workbook, and give the summary the workbook cannot carry. Cite every figure you quote (`../data-access.md` Section 4).
+Tell the user that the workbook downloads from the artifact and where the data object with its citations was saved, and give the summary the workbook cannot carry. Cite every figure you quote (`../data-access.md` Section 4).
 
 - **The bottom line**: one sentence on where the target trades against peers and whether its growth, margins and KPIs earn that position; the three figures it rests on; what would change the view.
 - **Positioning**: the target's rank on growth, margins and each multiple, including EV/Sales.
 - **Implied value**: the range across methods, with the peer median multiple and target metric behind each.
 - **Most differentiated KPIs**, positive or negative.
-- **Data gaps**: peers left out for lack of coverage, multiples shown as not meaningful, KPIs with sparse coverage, companies in another currency, the price date, and the workbook limits above that affected this workbook.
+- **Data gaps**: peers left out for lack of coverage, multiples shown as not meaningful, KPIs with sparse coverage, companies in another currency, the price date.
 - **Next steps**: two or three skills that follow from what the comp sheet shows (`../data-access.md` Section 7).
