@@ -10,7 +10,7 @@ Confirm Claude Code is running (if the user is seeing this, it is — tell them 
 
 ## Step 2: Verify MCP Connection
 This plugin connects to two Daloopa MCP servers:
-- **daloopa** (`mcp.daloopa.com/server/mcp`) — Financial data (fundamentals, KPIs, SEC filings)
+- **daloopa** (`mcp.daloopa.com/server/mcp`) — Financial data (fundamentals, KPIs, filings, stock prices, expert call transcripts)
 - **daloopa-docs** (`docs.daloopa.com/mcp`) — Daloopa knowledgebase (API docs, how-tos, usage help)
 
 Run a quick test by calling `discover_companies` with a well-known ticker like "AAPL" to confirm the data MCP server is connected and responding. Show the user the result.
@@ -21,22 +21,60 @@ If this fails:
 - On first use, OAuth will open a browser window for Daloopa login
 
 ## Step 3: Quick Tour
-Tell the user about the available slash commands:
+Tell the user about the available slash commands, all prefixed with `/daloopa:`. Do not read out the whole list: name the groups, give two or three examples from each, and offer the full list on request.
 
-**Analysis Skills** (all prefixed with `/daloopa:`):
-- `/daloopa:earnings-review TICKER` — Full earnings analysis with guidance tracking
-- `/daloopa:tearsheet TICKER` — Quick one-page company overview
-- `/daloopa:industry TICKER1 TICKER2 ...` — Cross-company comparison
-- `/daloopa:bull-bear TICKER` — Bull/bear/base scenario framework
-- `/daloopa:guidance-tracker TICKER` — Track management guidance accuracy
-- `/daloopa:inflection TICKER` — Auto-detect metric accelerations/decelerations
-- `/daloopa:capital-allocation TICKER` — Buybacks, dividends, shareholder yield
-- `/daloopa:dcf TICKER` — DCF valuation with sensitivity analysis
-- `/daloopa:comps TICKER` — Trading comparables with peer multiples
+**Company and earnings**
+- `/daloopa:tearsheet` — Quick one-page company overview
+- `/daloopa:earnings-review` — Full earnings analysis of the latest reported quarter
+- `/daloopa:earnings-prep` — Pre-earnings preparation note
+- `/daloopa:earnings-flash` — Rapid first-read earnings flash
+- `/daloopa:guidance-tracker` — Management guidance accuracy and the guidance-implied bar
+- `/daloopa:call-diff` — Quarter-over-quarter diff of management language and tone, checked against the numbers
+- `/daloopa:read-across` — Read-across from a company's results to suppliers, customers and peers
+- `/daloopa:expert-synthesis` — Expert call transcripts triangulated against management commentary and reported numbers
+- `/daloopa:inflection` — Largest accelerations and decelerations across P&L, segment and KPI series
+- `/daloopa:bull-bear` — Bull/bear/base scenario framework
+- `/daloopa:thesis-tracker` — An investment thesis as testable pillars, scored against reported KPIs each quarter
+- `/daloopa:screen` — Idea-generation screen across a universe for long and short candidates
+- `/daloopa:industry` — Cross-company industry comparison
 
-Each skill generates a styled HTML report saved to the `reports/` directory.
+**Financial deep dives**
+- `/daloopa:capital-allocation` — Capital deployment, buybacks, dividends and shareholder yield
+- `/daloopa:unit-economics` — Bottoms-up unit economics decomposition
+- `/daloopa:working-capital` — Cash conversion cycle and working capital deep dive
+- `/daloopa:credit` — Debt stack, maturity wall, leverage, coverage and refinancing risk
+- `/daloopa:forensic` — Forensic accounting review and red-flag screen
+- `/daloopa:supply-chain` — Interactive supplier and customer dependency dashboard
+- `/daloopa:bom` — Interactive product bill-of-materials dashboard with unit costs and margin sensitivity
+
+**Valuation and M&A**
+- `/daloopa:dcf` — DCF valuation with sensitivity analysis
+- `/daloopa:reverse-dcf` — The growth, margins and duration the current stock price implies
+- `/daloopa:comps` — Trading comparables with peer multiples and implied valuation
+- `/daloopa:precedent-transactions` — Precedent M&A transactions with deal multiples
+- `/daloopa:sotp` — Sum-of-the-parts valuation with segment multiples and conglomerate discount
+- `/daloopa:lbo` — Leveraged buyout analysis with sponsor returns and LBO floor valuation
+- `/daloopa:merger-model` — Accretion/dilution merger model for two public companies
+- `/daloopa:football-field` — Valuation summary combining DCF, comps, precedents, SOTP, LBO and trading range
+- `/daloopa:buyer-universe` — Potential acquirer screen with capacity to pay, strategic fit and likelihood tiers
+- `/daloopa:activism` — Activist vulnerability assessment and defense analysis
+
+**Deliverables**
+- `/daloopa:research-note` — Professional research note (HTML)
+- `/daloopa:build-model` — Multi-tab Excel financial model
+- `/daloopa:comp-sheet` — Industry comp sheet Excel model with operating KPIs
+- `/daloopa:initiate` — Coverage initiation: research note plus Excel model
+- `/daloopa:ib-deck` — Investment banking pitch deck
+- `/daloopa:profile` — Pitch-book company profile pages, one landscape slide per company
+
+**Your existing models and memory**
+- `/daloopa:port-replicate-model` — Replicate an existing Excel model or template for a new company
+- `/daloopa:fix-debug-audit` — Diagnose and fix an existing Excel model: balance breaks, audits, targeted edits
+- `/daloopa:knowledge-base` — Build or refresh a persistent markdown knowledge base for a company, industry or theme
+
+Each skill generates a styled HTML report, Excel model or deck, saved to the `reports/` directory when file access is available.
 
 Suggest they try `/daloopa:tearsheet AAPL` as a quick first test.
 
 ## Step 4: Note on Enhanced Features
-Skills generate HTML reports to the `reports/` directory. For additional output formats (Word documents, Excel models, PDF reports, pitch decks), chart generation, and projection engines, see the full project repo at [github.com/daloopa/investing](https://github.com/daloopa/investing).
+The skills are maintained in the full project repo at [github.com/daloopa/investing2](https://github.com/daloopa/investing2), which adds optional Python infrastructure for Word documents, PDF decks and scripted Excel builds.
