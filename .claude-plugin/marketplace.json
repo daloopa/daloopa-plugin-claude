@@ -9,5 +9,8 @@
       "source": "./",
       "description": "Financial analysis skills powered by Daloopa's institutional-grade data"
     }
-  ]
+  ],
+  "metadata": {
+    "description": "Daloopa's Claude plugins for investment professionals."
+  }
 }
