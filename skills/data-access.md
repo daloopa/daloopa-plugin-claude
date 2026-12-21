@@ -254,7 +254,7 @@ Skills are building blocks. Three rules keep them consistent with each other.
 | Takeout or activist potential | `/buyer-universe`, `/lbo`, `/merger-model`, `/precedent-transactions`, `/activism` |
 | A peer group worth a working spreadsheet | `/comp-sheet`, `/industry` |
 | A name worth covering in depth | `/knowledge-base`, `/initiate`, `/research-note`, `/build-model` |
-| Existing coverage that a new quarter has made stale | `/update` |
+| Existing coverage that a new quarter has made stale | `/knowledge-base {TICKER} refresh`, or re-run `/research-note` |
 | Presentation material | `/tearsheet`, `/profile`, `/ib-deck` |
 
 ---

@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Verify Daloopa MCP connection and show available skills
+description: "Verify the Daloopa MCP connection and show the available Daloopa analysis skills. Use when the user asks to set up, test or troubleshoot Daloopa, or asks what the Daloopa plugin can do. Don't use for running an analysis or answering a finance question; use the matching analysis skill instead."
 ---
 
 Walk the user through verifying their Daloopa plugin setup. Be conversational and helpful.
@@ -9,9 +9,8 @@ Walk the user through verifying their Daloopa plugin setup. Be conversational an
 Confirm Claude Code is running (if the user is seeing this, it is — tell them they're good).
 
 ## Step 2: Verify MCP Connection
-This plugin connects to two Daloopa MCP servers:
+This plugin connects to one Daloopa MCP server:
 - **daloopa** (`mcp.daloopa.com/server/mcp`) — Financial data (fundamentals, KPIs, filings, stock prices, expert call transcripts)
-- **daloopa-docs** (`docs.daloopa.com/mcp`) — Daloopa knowledgebase (API docs, how-tos, usage help)
 
 Run a quick test by calling `discover_companies` with a well-known ticker like "AAPL" to confirm the data MCP server is connected and responding. Show the user the result.
 
